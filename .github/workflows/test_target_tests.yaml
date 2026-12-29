@@ -19,6 +19,9 @@ on:
         required: false
         default: 'staging'
 
+permissions:
+  contents: read
+
 jobs:
   target_tests:
     if: github.event_name == 'pull_request' || github.event.pull_request == null
@@ -48,14 +51,15 @@ jobs:
     - name: Install dependencies
       run: |
         uv sync
-    - name: Set environment variables
+    - name: Set placeholder environment variables
       run: |
-        echo "DEV_ENV=${{ secrets.DEV_ENV }}" >> $GITHUB_ENV
-        echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> $GITHUB_ENV
-        echo "ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}" >> $GITHUB_ENV
-        echo "GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}" >> $GITHUB_ENV
-        echo "PERPLEXITY_API_KEY=${{ secrets.PERPLEXITY_API_KEY }}" >> $GITHUB_ENV
-        echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> $GITHUB_ENV
+        # The config requires these to exist, but no test calls a real model.
+        echo "DEV_ENV=dev" >> $GITHUB_ENV
+        echo "OPENAI_API_KEY=test_api_key" >> $GITHUB_ENV
+        echo "ANTHROPIC_API_KEY=test_api_key" >> $GITHUB_ENV
+        echo "GROQ_API_KEY=test_api_key" >> $GITHUB_ENV
+        echo "PERPLEXITY_API_KEY=test_api_key" >> $GITHUB_ENV
+        echo "GEMINI_API_KEY=test_api_key" >> $GITHUB_ENV
     - name: Run tests
       run: |
         make test
